@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ show.title }} — FlixDB{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/" class="text-muted">Browse</a></li>
+      <li class="breadcrumb-item active text-light">{{ show.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Show info -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <span class="badge badge-genre mb-2">{{ show.genre }}</span>
+          <span class="badge badge-type mb-2">{{ show.show_type }}</span>
+          <h3 class="card-title">{{ show.title }}</h3>
+          <p class="text-muted">{{ show.year }}</p>
+          {% if show.description %}
+          <p class="small">{{ show.description }}</p>
+          {% endif %}
+          <hr class="border-secondary">
+          <p class="small text-muted mb-1">
+            <strong>{{ review_count }}</strong> review{% if review_count != 1 %}s{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <!-- Watchlist widget -->
+      <div class="card mt-3">
+        <div class="card-header small">My Watchlist</div>
+        <div class="card-body">
+          {% if not username %}
+          <p class="small text-muted">
+            <a href="/set-user?next=/show/{{ show.id }}" class="text-warning">Set your username</a> to track this show.
+          </p>
+          {% else %}
+          <form method="post" action="/watchlist/add">
+            <input type="hidden" name="show_id" value="{{ show.id }}">
+            <div class="mb-2">
+              <label class="form-label small">Status</label>
+              <select name="status" class="form-select form-select-sm">
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if watch_entry and watch_entry.status == s %}selected{% endif %}>
+                  {{ s.capitalize() }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Rating (1–10)</label>
+              <input type="number" name="rating" class="form-control form-control-sm"
+                     min="1" max="10"
+                     value="{{ watch_entry.rating if watch_entry and watch_entry.rating else '' }}">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Notes</label>
+              <textarea name="notes" class="form-control form-control-sm" rows="2"
+              >{{ watch_entry.notes if watch_entry and watch_entry.notes else '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary w-100">
+              {% if watch_entry %}Update{% else %}Add to Watchlist{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="col-md-8">
+      <h4 class="mb-3">Reviews <span class="text-muted small">(MongoDB)</span></h4>
+
+      <!-- Add review form -->
+      {% if username %}
+      <div class="card mb-4">
+        <div class="card-header small">Write a Review</div>
+        <div class="card-body">
+          <form method="post" action="/show/{{ show.id }}/review">
+            <div class="mb-2">
+              <textarea name="text" class="form-control" rows="3"
+                        placeholder="Share your thoughts…" required></textarea>
+            </div>
+            <div class="mb-2">
+              <input type="text" name="tags" class="form-control form-control-sm"
+                     placeholder="Tags (comma-separated): intense, funny, sci-fi…">
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary">Post Review</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="alert alert-info small">
+        <a href="/set-user?next=/show/{{ show.id }}" class="alert-link">Set your username</a> to write a review.
+      </div>
+      {% endif %}
+
+      {% if reviews %}
+      {% for review in reviews %}
+      <div class="card mb-3 review-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <strong class="text-warning">{{ review.username }}</strong>
+            <span class="text-muted small">{{ review.created_at[:10] if review.created_at else '' }}</span>
+          </div>
+          <p class="mb-2">{{ review.text }}</p>
+          {% if review.tags %}
+          <div class="mb-2">
+            {% for tag in review.tags %}
+            <span class="tag-badge">{{ tag }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <form method="post" action="/show/{{ show.id }}/helpful/{{ review.id }}" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+              👍 Helpful ({{ review.helpful_count }})
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="text-muted">No reviews yet. Be the first!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

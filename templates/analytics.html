@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Analytics — FlixDB{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-1">Analytics Dashboard</h2>
+  <p class="text-muted small mb-4">
+    MongoDB aggregation pipelines + SQL ORM queries — computed on every page load
+  </p>
+
+  <div class="row g-4">
+
+    <!-- Most reviewed shows -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          🏆 Most Reviewed Shows
+          <span class="text-muted small float-end">MongoDB $group</span>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Title</th><th>Reviews</th><th>Avg Helpful</th></tr></thead>
+            <tbody>
+              {% for row in top_reviewed %}
+              <tr>
+                <td class="text-muted">{{ loop.index }}</td>
+                <td>{{ row.show_title }}</td>
+                <td><strong>{{ row.review_count }}</strong></td>
+                <td>{{ row.avg_helpful if row.avg_helpful else '—' }}</td>
+              </tr>
+              {% endfor %}
+              {% if not top_reviewed %}
+              <tr><td colspan="4" class="text-muted text-center">No reviews yet.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review activity by genre -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          🎭 Review Activity by Genre
+          <span class="text-muted small float-end">MongoDB $group + $unwind</span>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Genre</th><th>Reviews</th><th>Reviewers</th></tr></thead>
+            <tbody>
+              {% for row in by_genre %}
+              <tr>
+                <td><span class="badge badge-genre">{{ row.genre }}</span></td>
+                <td><strong>{{ row.review_count }}</strong></td>
+                <td>{{ row.unique_reviewer_count }}</td>
+              </tr>
+              {% endfor %}
+              {% if not by_genre %}
+              <tr><td colspan="3" class="text-muted text-center">No data yet.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQL ratings by genre -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          ⭐ Avg Watchlist Rating by Genre
+          <span class="text-muted small float-end">SQL ORM (Peewee)</span>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Genre</th><th>Avg Rating</th><th>Entries</th></tr></thead>
+            <tbody>
+              {% for row in sql_ratings %}
+              <tr>
+                <td><span class="badge badge-genre">{{ row.genre }}</span></td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span>{{ row.avg_rating }}</span>
+                    <div class="progress flex-fill" style="height:6px;background:#333;min-width:60px">
+                      <div class="progress-bar" style="width:{{ (row.avg_rating / 10 * 100)|int }}%;background:#e94560"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-muted">{{ row.rated_entries }}</td>
+              </tr>
+              {% endfor %}
+              {% if not sql_ratings %}
+              <tr><td colspan="3" class="text-muted text-center">No rated entries yet.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top tags -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          🏷️ Top Review Tags
+          <span class="text-muted small float-end">MongoDB $unwind + $group</span>
+        </div>
+        <div class="card-body">
+          {% if tags %}
+          {% set max_count = tags[0].count %}
+          {% for tag in tags %}
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="tag-badge" style="min-width:120px">{{ tag.tag }}</span>
+            <div class="progress flex-fill" style="height:14px;background:#222">
+              <div class="progress-bar" style="width:{{ (tag.count / max_count * 100)|int }}%;background:#e94560">
+                <span class="small px-1">{{ tag.count }}</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <p class="text-muted">No tags yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Most helpful reviews -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          💡 Most Helpful Reviews
+          <span class="text-muted small float-end">MongoDB $sort + $project</span>
+        </div>
+        <div class="card-body">
+          {% if helpful %}
+          <div class="row g-3">
+            {% for rev in helpful %}
+            <div class="col-md-6">
+              <div class="card review-card">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between mb-1">
+                    <strong class="text-warning">{{ rev.username }}</strong>
+                    <span class="text-muted small">on {{ rev.show_title }}</span>
+                  </div>
+                  <p class="small mb-2">{{ rev.text }}{% if rev.text|length >= 120 %}…{% endif %}</p>
+                  {% if rev.tags %}
+                  <div>{% for tag in rev.tags %}<span class="tag-badge">{{ tag }}</span>{% endfor %}</div>
+                  {% endif %}
+                  <div class="mt-2 small text-muted">👍 {{ rev.helpful_count }} helpful</div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted">No reviews marked helpful yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

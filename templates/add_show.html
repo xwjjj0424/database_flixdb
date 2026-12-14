@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Add Show — FlixDB{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width:600px">
+  <h2 class="mb-4">Add a Show</h2>
+  <div class="card">
+    <div class="card-body">
+      <form method="post" action="/admin/add">
+        <div class="mb-3">
+          <label class="form-label">Title <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Year <span class="text-danger">*</span></label>
+          <input type="number" name="year" class="form-control" min="1888" max="2030" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Genre <span class="text-danger">*</span></label>
+          <input type="text" name="genre" class="form-control"
+                 placeholder="Drama, Comedy, Sci-Fi, Thriller, Action…" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Type <span class="text-danger">*</span></label>
+          <select name="show_type" class="form-select" required>
+            <option value="">Choose…</option>
+            <option value="movie">Movie</option>
+            <option value="series">Series</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Show</button>
+        <a href="/" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

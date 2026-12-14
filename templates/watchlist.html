@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ username }}'s Watchlist — FlixDB{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ username }}'s Watchlist <small class="text-muted fs-6">(SQL)</small></h2>
+    <a href="/set-user" class="btn btn-sm btn-outline-secondary">Switch user</a>
+  </div>
+
+  <!-- Stats summary -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-warning">{{ stats.total }}</div>
+          <div class="small text-muted">Total</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold" style="color:#e94560">{{ stats.by_status.completed }}</div>
+          <div class="small text-muted">Completed</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-info">{{ stats.by_status.watching }}</div>
+          <div class="small text-muted">Watching</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-success">
+            {% if stats.avg_rating %}{{ stats.avg_rating }}{% else %}—{% endif %}
+          </div>
+          <div class="small text-muted">Avg Rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if entries %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Genre</th>
+          <th>Status</th>
+          <th>Rating</th>
+          <th>Notes</th>
+          <th>Updated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+        <tr>
+          <td>
+            <a href="/show/{{ entry.show_id }}" class="text-light text-decoration-none fw-bold">
+              {{ entry.show_title }}
+            </a>
+          </td>
+          <td><span class="badge badge-genre">{{ entry.show_genre }}</span></td>
+          <td>
+            <span class="badge {% if entry.status == 'completed' %}bg-success
+                               {% elif entry.status == 'watching' %}bg-info text-dark
+                               {% elif entry.status == 'planned'  %}bg-secondary
+                               {% else %}bg-danger{% endif %}">
+              {{ entry.status }}
+            </span>
+          </td>
+          <td>{% if entry.rating %}⭐ {{ entry.rating }}/10{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="small text-muted">{{ entry.notes or '' }}</td>
+          <td class="small text-muted">{{ entry.updated_at[:10] }}</td>
+          <td>
+            <form method="post" action="/watchlist/remove/{{ entry.id }}"
+                  onsubmit="return confirm('Remove from watchlist?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger">✕</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <p class="fs-4">Your watchlist is empty.</p>
+    <a href="/" class="btn btn-primary">Browse shows</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
