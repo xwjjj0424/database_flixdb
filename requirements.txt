@@ -1,0 +1,5 @@
+flask>=3.0
+peewee>=3.17
+mongita>=1.0
+pymongo>=4.6 
+pytest>=7.0
